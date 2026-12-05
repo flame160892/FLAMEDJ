@@ -319,6 +319,79 @@ code,#midiMon{font-family:ui-monospace,Menlo,monospace;color:var(--tx)}
 .mhp{height:30px;width:80%;border-radius:7px;background:#232327;border:1.5px solid #3c3c42;color:#ddd;font-weight:800;cursor:pointer;margin-top:4px}
 .mhp.on{background:#ffb020;color:#1a0f00;border-color:transparent}
 
+
+.fxmini{display:none;align-items:center;gap:6px}
+.fxmini .cfxon{height:34px;margin:0;padding:0 12px}
+.fxmini input{width:110px;accent-color:#ff3d7f}
+.fxmini .cfxv{height:34px;padding:0 10px;font-size:.85em}
+/* ---- HP: mode CDJ ringkas ---- */
+@media (max-height:560px),(max-width:760px){
+  .cnav{gap:5px;padding:5px 8px;overflow-x:auto;scrollbar-width:none}
+  .cnav::-webkit-scrollbar{display:none}
+  .cnav>button{height:30px;padding:0 9px;font-size:.7em;flex:none}
+  .clogo{font-size:.85em;margin-right:2px}
+  .cstat{display:none}
+  .cbar{padding:3px 10px;gap:6px;font-size:.75em}
+  .cprog{width:70px}.cclock{display:none}
+  .cmain{grid-template-columns:minmax(0,1fr);padding:0 6px;gap:4px}
+  .cfx{display:none}
+  .crow{grid-template-columns:62px minmax(0,1fr);gap:4px}
+  .chd{font-size:.62em;padding:2px}
+  .cln{font-size:.85em;padding:2px 5px}.cln.big{font-size:.95em}.cln small{display:none}
+  .chp{margin:auto 4px 4px;height:30px;font-size:.75em;padding:0}
+  .cfxbar{flex-wrap:nowrap;overflow-x:auto;padding:4px 6px;gap:4px;scrollbar-width:none}
+  .cfxbar::-webkit-scrollbar{display:none}
+  .cgrp{flex:none}.cgrp button{padding:6px 8px;font-size:.75em}.cgrp.beats{margin-left:0}.cgrp.beats button{min-width:34px}
+  .cfl{flex:none;font-size:.6em}
+  .fxmini{display:flex;flex:none;order:-1}
+  .cdeck .dbtns button{width:46px;padding:0}
+  .cdeck .dtm b{white-space:nowrap}
+  .cdecks{gap:6px;padding:3px 6px 6px}
+  .cdeck{padding:4px 6px;gap:2px 8px;grid-template-columns:auto 1fr auto auto}
+  .cdeck .dn{display:none}
+  .cdeck .dt{grid-column:1/5;font-size:1em}
+  .cdeck .dbtns{grid-row:2;grid-column:1;grid-template-columns:repeat(4,auto);gap:3px}
+  .cdeck .dbtns button{height:30px;padding:0 8px;font-size:.72em}
+  .cdeck .dtm{grid-row:2;grid-column:2}.cdeck .dtm b{font-size:1.5em}.cdeck .dtm small{display:none}.cdeck .dtm i{font-size:.8em}
+  .cdeck .dtp{grid-row:2;grid-column:3}.cdeck .dtp b{font-size:1em}.cdeck .dtp small,.cdeck .dtp span{display:none}
+  .cdeck .dbp{grid-row:2;grid-column:4;min-width:58px;padding:1px 5px}.cdeck .dbp b{font-size:1.1em}.cdeck .dbp small{display:none}
+  .cdeck canvas{grid-row:3;grid-column:1/5;height:26px}
+}
+@media (orientation:portrait) and (max-width:760px){
+  .cdecks{grid-template-columns:1fr}
+  .cdeck{grid-template-columns:auto 1fr auto}
+  .cdeck .dtp{display:none}
+  .cdeck .dbp{grid-column:3}
+  .cdeck .dt,.cdeck canvas{grid-column:1/4}
+  .cmain{min-height:240px}
+  .cwaves{gap:4px}
+}
+/* ---- HP: library ringkas ---- */
+@media (max-width:760px),(max-height:520px){
+  .lhead{padding:8px;gap:6px}
+  .lhead h2{font-size:1.15em;max-width:100%;flex:1 1 100%}
+  .lhead input{flex:1;width:auto;min-width:0}
+  .lhead select{width:105px}
+  .ltarget{font-size:.75em}
+  .lrow{gap:8px;padding-right:4px}
+  .lrow .tt b{font-size:1em}.lrow .tt small{font-size:.85em}
+  .lrow .bpm{font-size:.95em;width:3.2em}.lrow .ky{font-size:.9em;width:2.6em;height:2.2em}
+  .lrow .pv,.lrow .more{width:38px;height:40px;font-size:1.2em}
+  .lstop{padding:6px;gap:6px}.lx{width:40px;height:40px}.lscan{height:40px}.ladd{height:34px}
+  .nav{min-height:56px;font-size:.95em}
+}
+@media (max-height:520px) and (orientation:landscape){
+  .libov{grid-template-columns:minmax(130px,24vw) minmax(0,1fr)}
+}
+/* ---- HP tegak: mode standar ---- */
+@media (orientation:portrait) and (max-width:900px){
+  .side .bgrp{display:flex;justify-content:center;padding:8px;gap:12px;background:#1c1c1f;border-top:1px solid #000}
+  .side .bgrp.r{flex-direction:row}
+  .side .play{width:64px}
+  .side .cs button{height:52px;width:84px}
+  .bottom{padding:6px 12px}
+  #xf.fader{height:46px}
+}
 #rot{display:none}
 /* portrait phones: stacked */
 @media (orientation:portrait) and (max-width:900px){
@@ -334,12 +407,11 @@ code,#midiMon{font-family:ui-monospace,Menlo,monospace;color:var(--tx)}
   .bottom{order:4;position:sticky;bottom:0;flex-wrap:wrap;gap:10px;justify-content:center}
   .bgrp{flex:none}.bgrp.r{flex-direction:row}
   #xf.fader{order:3;width:100%}
-  #rot{display:block;background:#2a2016;color:#ffc98a;padding:8px 12px;font-size:13px;text-align:center}
 }
 </style>
 </head>
 <body>
-<div id="rot">Putar HP ke posisi landscape (mendatar) untuk tampilan penuh.</div>
+<div id="rot"></div>
 <div id="app">
   <div class="top">
     <div class="slot" data-d="0"></div>
@@ -458,6 +530,7 @@ code,#midiMon{font-family:ui-monospace,Menlo,monospace;color:var(--tx)}
     <span class="cfl">BEAT FX</span><div class="cgrp" id="cBeatFx"></div>
     <span class="cfl">COLOR FX</span><div class="cgrp" id="cColFx"></div>
     <div class="cgrp beats" id="cBeats"></div>
+    <div class="fxmini"><button id="cFxOn2" class="cfxon">FX OFF</button><input type="range" id="cLvl2" min="0" max="1" step="0.01"><button id="cFxCh2" class="cfxv teal">MASTER</button></div>
   </div>
   <div class="cdecks">
     <div class="cdeck" data-d="0"></div>
@@ -1651,6 +1724,7 @@ function renderCDJ(){
   $('#cFxCh').textContent=SET.fxCh==='master'?'MASTER':'DECK '+(+SET.fxCh+1);
   $('#cLvl i').style.width=(SET.fxLevel*100)+'%';$('#cLvlT').textContent=Math.round(SET.fxLevel*100)+'%';
   $('#cFxOn').classList.toggle('on',fx.on);$('#cFxOn').textContent=fx.on?'FX ON':'FX OFF';
+  $('#cFxOn2').classList.toggle('on',fx.on);$('#cFxOn2').textContent=fx.on?'FX ON':'FX OFF';$('#cLvl2').value=SET.fxLevel;$('#cFxCh2').textContent=$('#cFxCh').textContent;
   $$('.cdk').forEach(b=>b.classList.toggle('on',+b.dataset.cd===cdj.sel));
   $('#cRec').classList.toggle('on',$('#rec').classList.contains('on'));
   decks.forEach(d=>{const c=d.cu;
@@ -1715,6 +1789,16 @@ $('#uFind').addEventListener('click',()=>initMIDI().then(syncUtil));
 $('#openUtil').addEventListener('click',()=>{$('#setSheet').classList.remove('open');syncUtil();openSheet('utilSheet');});
 $('#toCdj').addEventListener('click',()=>setLayout('cdj'));
 $$('.mhp').forEach(b=>b.addEventListener('click',()=>{resumeCtx();const d=decks[+b.dataset.hp];d.setHP(!d.cueOn);}));
+
+/* ---------- HP tegak: pindahkan tombol transport ke bagian deck masing-masing ---------- */
+(function(){const mq=window.matchMedia('(orientation:portrait) and (max-width:900px)');
+  const place=()=>{[0,1].forEach(i=>{const g=$(`.bgrp[data-d="${i}"]`),side=$(`.side[data-d="${i}"]`),bottom=$('.bottom'),xf=$('#xf');
+    if(mq.matches){if(g.parentElement!==side)side.appendChild(g);}
+    else if(g.parentElement!==bottom){if(i===0)bottom.insertBefore(g,xf);else bottom.appendChild(g);}});};
+  place();(mq.addEventListener?mq.addEventListener('change',place):mq.addListener(place));})();
+$('#cFxOn2').addEventListener('click',toggleFX);
+$('#cLvl2').addEventListener('input',e=>setFX('fxLevel',+e.target.value));
+$('#cFxCh2').addEventListener('click',()=>$('#cFxCh').click());
 if(SET.layout==='cdj')setLayout('cdj');
 
 document.addEventListener('keydown',e=>{if(e.target.matches('input'))return;const k=e.key.toLowerCase();
