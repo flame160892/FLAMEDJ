@@ -569,6 +569,8 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 let toastT;function toast(m,ms=2800){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),ms);}
 let midiAccess=null,midiOut=null,ledPending=false;const ledCache=new Map();
 const SET=(()=>{const d={wave:'rgb',dir:'bottom',col:['#39c6ff','#ff7a1a'],jog:1,map:{},layout:'std',xcurve:'smooth',hzoom:12,keyMode:'cam',time:'remain',out:'auto',cueMix:0,cfx:'filter',fxType:'delay',fxBeat:0.5,fxLevel:0.5,fxCh:'master'};try{return Object.assign(d,JSON.parse(localStorage.getItem('flamedj-set')||'{}'));}catch(e){return d;}})();
+const cueStore={k:'flamedj-cues',all(){try{return JSON.parse(localStorage.getItem(this.k)||'{}');}catch(e){return{};}},
+  get(t){return t?this.all()[t]:null;},set(t,v){if(!t)return;try{const a=this.all();a[t]=Object.assign(a[t]||{},v,{at:Date.now()});localStorage.setItem(this.k,JSON.stringify(a));}catch(e){toast('Hot cue gagal disimpan (penyimpanan penuh?)');}}};
 function saveSet(){try{localStorage.setItem('flamedj-set',JSON.stringify(SET));}catch(e){}}
 const COL=['#39c6ff','#ff7a1a'],EQ_KILL=30,EQ_BOOST=9;
 const LOOP_SIZES=[1/8,1/4,1/2,1,2,4,8,16,32];
@@ -746,9 +748,16 @@ class Deck{
     this.grid0=meta.grid0!=null?meta.grid0:(det?det.t0:0);
     if(meta.hot)meta.hot.forEach((t,i)=>{if(i<8&&t!=null&&t<buf.duration)this.hot[i]=t;});
     this.cue=(meta.mem!=null&&meta.mem<buf.duration)?meta.mem:0;this.offset=this.cue;
+    this.tkey=file.name+'|'+file.size;this.userBpm=false;
+    const sv=cueStore.get(this.tkey);
+    if(sv){if(Array.isArray(sv.hot))this.hot=sv.hot.concat(Array(8).fill(null)).slice(0,8).map(t=>t==null||t>=buf.duration?null:t);
+      if(sv.cue!=null&&sv.cue<buf.duration){this.cue=sv.cue;this.offset=this.cue;}
+      if(sv.bpm>0){this.bpm=sv.bpm;this.userBpm=true;if(sv.grid0!=null)this.grid0=sv.grid0;}}
     this.setEchoTime();this.render();wake();
   }
-  eject(){this.stopSrc();Object.assign(this,{buffer:null,playing:false,offset:0,loop:null,lastLoop:null,hot:new Array(8).fill(null),title:'',artist:'',keyName:'',bpm:0,synced:false,fine:null,ov:null,band:null,col:null,ovc:null,ovb:null,artUrl:null,trackRef:null});this.render();wake();renderListSoon();}
+  eject(){this.stopSrc();Object.assign(this,{buffer:null,playing:false,offset:0,loop:null,lastLoop:null,hot:new Array(8).fill(null),title:'',artist:'',keyName:'',bpm:0,synced:false,fine:null,ov:null,band:null,col:null,ovc:null,ovb:null,artUrl:null,trackRef:null,tkey:null});this.render();wake();renderListSoon();}
+  saveCues(){if(!this.tkey)return;const v={hot:this.hot.slice(),cue:this.cue};if(this.userBpm){v.bpm=this.bpm;v.grid0=this.grid0;}cueStore.set(this.tkey,v);
+    const o=this.other;if(o&&o.tkey===this.tkey&&o.buffer){o.hot=this.hot.slice();if(this.userBpm){o.bpm=this.bpm;o.grid0=this.grid0;o.userBpm=true;}o.render();}}
   computePeaks(){
     const b=this.buffer,A=b.getChannelData(0),B=b.numberOfChannels>1?b.getChannelData(1):A,sr=b.sampleRate;
     const fr=this.fineRate,n=Math.ceil(b.duration*fr),per=sr/fr;
@@ -795,10 +804,10 @@ class Deck{
     if(!this.buffer)return;
     if(this.playing){this.pause();this.seek(this.cue);}
     else if(Math.abs(this.offset-this.cue)<0.02){this.previewing=true;this.play();}
-    else{this.cue=this.offset;this.render();}
+    else{this.cue=this.offset;this.saveCues();this.render();}
   }
   cueUp(){if(this.previewing){this.previewing=false;this.pause();this.seek(this.cue);}}
-  setCue(){if(!this.buffer)return;this.cue=this.pos;toast(`Deck ${this.idx+1}: titik cue disimpan`,1000);this.render();}
+  setCue(){if(!this.buffer)return;this.cue=this.pos;this.saveCues();toast(`Deck ${this.idx+1}: titik cue disimpan`,1000);this.render();}
   applyRate(){
     const r=Math.max(0.05,this.baseRate*(1+this.nudge+this.jog));
     if(this.playing&&this.src){this.offset=this.pos;this.startTime=ctx.currentTime;try{this.src.playbackRate.setValueAtTime(r,ctx.currentTime);}catch(e){this.src.playbackRate.value=r;}}
@@ -852,13 +861,13 @@ class Deck{
   loopInBtn(){if(!this.buffer)return;this.loopInPt=this.pos;toast(`Deck ${this.idx+1}: Loop In`,900);}
   loopOutBtn(){if(this.loopInPt!=null&&this.pos>this.loopInPt+0.05)this.setLoopRange(this.loopInPt,this.pos);}
   reloop(){if(this.loop)this.exitLoop();else if(this.lastLoop){const L=this.lastLoop;this.setLoopRange(L.s,L.e,L.beats);this.seek(L.s);}}
-  hotcue(i){if(!this.buffer)return;if(this.hot[i]==null)this.hot[i]=this.pos;else this.seek(this.hot[i]);this.render();}
-  clearHot(i){if(this.hot[i]==null)return;this.hot[i]=null;this.render();toast(`Hot cue ${'ABCDEFGH'[i]} dihapus`,1100);}
+  hotcue(i){if(!this.buffer)return;if(this.hot[i]==null){this.hot[i]=this.pos;this.saveCues();}else this.seek(this.hot[i]);this.render();}
+  clearHot(i){if(this.hot[i]==null)return;this.hot[i]=null;this.saveCues();this.render();toast(`Hot cue ${'ABCDEFGH'[i]} dihapus`,1100);}
   beatJump(b){if(this.buffer&&this.bpm)this.seek(this.pos+b*60/this.bpm);}
   tap(){
     const now=performance.now();if(this.taps.length&&now-this.taps[this.taps.length-1]>2000)this.taps=[];
     this.taps.push(now);if(this.taps.length>8)this.taps.shift();
-    if(this.taps.length>=4){const iv=(this.taps[this.taps.length-1]-this.taps[0])/(this.taps.length-1);this.bpm=Math.round(60000/iv/this.baseRate*10)/10;if(this.buffer)this.grid0=this.pos;this.setEchoTime();this.render();}
+    if(this.taps.length>=4){const iv=(this.taps[this.taps.length-1]-this.taps[0])/(this.taps.length-1);this.bpm=Math.round(60000/iv/this.baseRate*10)/10;this.userBpm=true;if(this.buffer)this.grid0=this.pos;this.setEchoTime();this.saveCues();this.render();}
     else toast('Tap tempo: ketuk terus mengikuti ketukan',900);
   }
   jogMove(dl,touched){
